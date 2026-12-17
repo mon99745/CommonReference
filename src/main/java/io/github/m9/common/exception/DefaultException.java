@@ -1,7 +1,7 @@
-package com.example.common.exception;
+package io.github.m9.common.exception;
 
-import com.example.common.utils.ExceptionUtil;
-import com.example.common.utils.StringUtil;
+import io.github.m9.common.utils.ExceptionUtil;
+import io.github.m9.common.utils.StringUtil;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 
@@ -16,7 +16,12 @@ public abstract class DefaultException
 	 */
 	public static final String CODE_PREFIX = "DEF-";
 
-	protected final Error error;
+	protected final ErrorCode errorCode;
+
+	/**
+	 * 호출 시 전달한 상세 메세지 (에러 코드·서버명·원인 예외 메세지 미포함)
+	 */
+	protected final String detail;
 
 	/**
 	 * 해당 예외 조건에 따른 예외 발생
@@ -34,20 +39,21 @@ public abstract class DefaultException
 	 * 해당 예외 조건에 따른 예외 발생
 	 *
 	 * @param condition 예외 조건
-	 * @param error     에러 유형
+	 * @param errorCode 에러 유형
 	 * @param message   에러 메세지
 	 * @param cause     원인 예외
 	 */
-	public static void assertTrue(boolean condition, Error error, String message, Throwable cause) {
+	public static void assertTrue(boolean condition, ErrorCode errorCode, String message, Throwable cause) {
 		if (!condition) {
-			throw new CommonException(error, message, cause);
+			throw new CommonException(errorCode, message, cause);
 		}
 	}
 
-	protected DefaultException(Error error, String message, Throwable cause) {
-		super(StringUtil.joiningBySpace(error.toCodeString(),
+	protected DefaultException(ErrorCode errorCode, String message, Throwable cause) {
+		super(StringUtil.joiningBySpace(errorCode.toCodeString(),
 				StringUtils.isEmpty(message) && cause != null ? ExceptionUtil.getNotRootMessage(cause) : message),
 				cause);
-		this.error = error;
+		this.errorCode = errorCode;
+		this.detail = message;
 	}
 }

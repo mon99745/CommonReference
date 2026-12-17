@@ -1,4 +1,4 @@
-package com.example.common.utils;
+package io.github.m9.common.utils;
 
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.MethodOrderer;
@@ -50,5 +50,11 @@ class StringUtilTest {
 
 		// Assert
 		assertEquals(result, expected);
+	}
+
+	@Test
+	void joiningSkipsEmptyValues() {
+		assertEquals("Test Example", StringUtil.joiningBySpace("Test", null, "", "Example"));
+		assertEquals("", StringUtil.joiningBySpace(null, ""));
 	}
 }

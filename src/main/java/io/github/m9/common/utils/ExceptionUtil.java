@@ -1,10 +1,16 @@
-package com.example.common.utils;
+package io.github.m9.common.utils;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import java.util.Optional;
 
-public class ExceptionUtil {
+/**
+ * 예외 유틸리티
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ExceptionUtil {
 	/**
 	 * 원인 예외가 아니면 메세지를, 원인 예외 이면 ""를 반환
 	 *
