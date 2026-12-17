@@ -1,0 +1,5 @@
+# JitPack 빌드 설정 (https://docs.jitpack.io/building/)
+jdk:
+  - openjdk17
+before_install:
+  - chmod +x gradlew

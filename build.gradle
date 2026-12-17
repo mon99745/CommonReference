@@ -6,12 +6,22 @@ plugins {
 }
 
 group = 'io.github.m9'
-version = '0.0.1-SNAPSHOT'
+// JitPack 은 빌드 시 VERSION 환경 변수(태그명)를 설정함. 그 외에는 개발 버전 사용
+version = System.getenv('VERSION') ?: '1.1.0-SNAPSHOT'
 
 java {
 	sourceCompatibility = '1.8'
 	targetCompatibility = '1.8'
 	withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+	// 소스의 한글 문자열이 OS 기본 인코딩(Windows: MS949)에 따라 깨지지 않도록 고정
+	options.encoding = 'UTF-8'
+	// JDK 9 이상으로 빌드할 때도 Java 8 API 기준으로 컴파일 (JitPack, GitHub Actions 는 JDK 17 사용)
+	if (JavaVersion.current().isJava9Compatible()) {
+		options.release = 8
+	}
 }
 
 configurations {
@@ -66,6 +76,6 @@ publishing {
 			}
 		}
 	}
-	// 원격 저장소(사내 Nexus, GitHub Packages 등)가 정해지면 repositories { maven { ... } } 추가
-	// 현재는 ./gradlew publishToMavenLocal 로 로컬 Maven 저장소(~/.m2)에 배포
+	// 배포: GitHub 에 태그를 push 하면 JitPack 이 ./gradlew build publishToMavenLocal 로 빌드해 제공
+	// 로컬 확인: ./gradlew publishToMavenLocal (~/.m2)
 }

@@ -1,0 +1,5 @@
+# Linux(JitPack, GitHub Actions)에서 실행되는 파일은 LF 로 고정
+gradlew text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.bat text eol=crlf

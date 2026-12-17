@@ -13,22 +13,37 @@
 | API 문서(Swagger) 기본 설정 | 완료 |
 | 라이브러리(jar) 빌드, 자동 구성 | 완료 |
 | 로컬 Maven 저장소 배포 (`publishToMavenLocal`) | 완료 |
-| 원격 저장소 배포 (사내 Nexus, GitHub Packages 등) | 미완료 - 저장소 결정 필요 |
+| GitHub 배포 (JitPack, GitHub Release) | 완료 - 버전 태그 push 시 배포 |
+| CI (GitHub Actions 빌드·테스트) | 완료 |
 
 ## 요구 사항
 - 사용하는 프로젝트: **Spring Boot 2.7.x**, Java 8 이상, 서블릿 기반 웹 애플리케이션(Spring MVC)
   - Spring Boot 3.x(jakarta 패키지)와는 호환되지 않음
 - 이 프로젝트 빌드: Java 8 이상, Gradle 8.4 (Gradle Wrapper 포함)
+  - JitPack, GitHub Actions 는 JDK 17 로 빌드하며, Java 8 API 기준(`--release 8`)으로 컴파일
 
 ## 사용 방법
 
-### 1. 라이브러리 배포
+### 1. 사용하는 프로젝트에 의존성 추가 (JitPack)
+GitHub 저장소의 버전 태그를 [JitPack](https://jitpack.io)이 빌드해 Maven 저장소로 제공한다. 별도 인증은 필요 없다.
+```groovy
+repositories {
+	mavenCentral()
+	maven { url 'https://jitpack.io' }
+}
+
+dependencies {
+	implementation 'com.github.mon99745:CommonReference:1.1.0'   // 버전 = Git 태그
+}
+```
+- 사용할 수 있는 버전과 빌드 로그: https://jitpack.io/#mon99745/CommonReference
+- 태그가 처음 요청될 때 JitPack 이 빌드하므로 첫 의존성 다운로드는 수 분 걸릴 수 있다.
+
+**로컬 개발 버전 사용 (배포 전 확인용)**
 ```bash
-# 로컬 Maven 저장소(~/.m2)에 배포
+# 이 프로젝트에서 로컬 Maven 저장소(~/.m2)에 배포
 ./gradlew publishToMavenLocal
 ```
-
-### 2. 사용하는 프로젝트에 의존성 추가
 ```groovy
 repositories {
 	mavenLocal()
@@ -36,10 +51,12 @@ repositories {
 }
 
 dependencies {
-	implementation 'io.github.m9:common:0.0.1-SNAPSHOT'
+	implementation 'io.github.m9:common:1.1.0-SNAPSHOT'
 }
 ```
-아래 의존성은 이 라이브러리에 포함되어 함께 제공되므로 따로 추가하지 않아도 된다.
+
+### 2. 함께 제공되는 의존성
+아래 의존성은 이 라이브러리를 추가하면 함께 제공되므로 따로 추가하지 않아도 된다.
 - spring-boot-starter-web
 - spring-boot-starter-validation
 - springdoc-openapi-ui 1.6.13
@@ -190,14 +207,25 @@ src/test/.../sample                   # 테스트용 샘플 컨트롤러 (배포
 # 테스트
 ./gradlew test
 
-# jar 빌드 (build/libs/common-0.0.1-SNAPSHOT.jar)
+# jar 빌드 (build/libs/common-1.1.0-SNAPSHOT.jar, common-1.1.0-SNAPSHOT-sources.jar)
 ./gradlew build
 
 # 로컬 Maven 저장소 배포
 ./gradlew publishToMavenLocal
 ```
+- GitHub 에 push 하거나 PR 을 올리면 GitHub Actions(`.github/workflows/build.yml`)가 빌드·테스트를 실행한다.
+
+## 배포 (릴리스)
+1. `build.gradle`의 개발 버전(`1.1.0-SNAPSHOT`)과 맞춰 릴리스할 커밋에 버전 태그를 만든다. 태그는 `v` 없이 `1.1.0` 형식으로 쓴다.
+   ```bash
+   git tag 1.1.0
+   git push origin 1.1.0
+   ```
+2. 태그 push 후 자동으로 진행되는 작업
+   - GitHub Actions(`.github/workflows/release.yml`): 빌드·테스트 후 GitHub Release 를 만들고 `common-1.1.0.jar`, `common-1.1.0-sources.jar` 를 첨부
+   - JitPack: `com.github.mon99745:CommonReference:1.1.0` 으로 제공 (첫 요청 시 빌드, `jitpack.yml` 설정 사용)
+3. 다음 개발을 시작할 때 `build.gradle`의 개발 버전을 올린다. (예: `1.1.1-SNAPSHOT`)
 
 ## 향후 작업
-1. **원격 저장소 배포**: 저장소(사내 Nexus, GitHub Packages 등)를 정한 뒤 `build.gradle`의 `publishing.repositories`에 추가
-2. **버전 관리**: 정식 배포 시 `version`을 SNAPSHOT이 아닌 릴리스 버전으로 관리
-3. **Spring Boot 업그레이드 검토**: Spring Boot 2.7과 Java 8은 OSS 지원이 종료된 버전이므로, 사용하는 프로젝트들과 함께 3.x(Java 17, jakarta) 전환 검토
+1. **Maven Central 배포 검토**: JitPack 저장소 추가 없이 쓰려면 Maven Central 배포 필요. 이 경우 group 을 소유를 증명할 수 있는 namespace(예: `io.github.mon99745`)로 바꾸고 서명·javadoc jar 설정 필요
+2. **Spring Boot 업그레이드 검토**: Spring Boot 2.7과 Java 8은 OSS 지원이 종료된 버전이므로, 사용하는 프로젝트들과 함께 3.x(Java 17, jakarta) 전환 검토
