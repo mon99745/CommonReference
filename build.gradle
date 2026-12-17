@@ -1,15 +1,17 @@
 plugins {
-	id 'java'
-	id 'war'
-	id 'org.springframework.boot' version '2.7.17'
+	id 'java-library'
+	id 'maven-publish'
+	id 'org.springframework.boot' version '2.7.17' apply false
 	id 'io.spring.dependency-management' version '1.0.15.RELEASE'
 }
 
-group = 'com.example'
+group = 'io.github.m9'
 version = '0.0.1-SNAPSHOT'
 
 java {
 	sourceCompatibility = '1.8'
+	targetCompatibility = '1.8'
+	withSourcesJar()
 }
 
 configurations {
@@ -22,31 +24,48 @@ repositories {
 	mavenCentral()
 }
 
-dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'org.springframework.boot:spring-boot-starter-validation'
-	implementation 'org.apache.commons:commons-lang3:3.12.0'
-	implementation 'org.apache.httpcomponents:httpclient-cache:4.5.14'
-	implementation 'com.squareup.okhttp3:okhttp-urlconnection:4.9.3'
-	implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-csv'
-	implementation 'com.google.guava:guava:33.0.0-jre'
-	implementation 'io.swagger.core.v3:swagger-annotations:2.2.7'
-	implementation 'org.springdoc:springdoc-openapi-ui:1.6.13'
-
-	compileOnly 'org.projectlombok:lombok'
-	developmentOnly 'org.springframework.boot:spring-boot-devtools'
-	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
-	annotationProcessor 'org.projectlombok:lombok'
-	providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testImplementation 'org.projectlombok:lombok:1.18.22'
-	testImplementation 'junit:junit:4.13.1'
+dependencyManagement {
+	imports {
+		mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+	}
 }
 
-tasks.named('bootBuildImage') {
-	builder = 'paketobuildpacks/builder-jammy-base:latest'
+dependencies {
+	// 사용하는 프로젝트에 함께 제공되는 의존성
+	api 'org.springframework.boot:spring-boot-starter-web'
+	api 'org.springframework.boot:spring-boot-starter-validation'
+	api 'org.springdoc:springdoc-openapi-ui:1.6.13'
+
+	// 내부 구현에만 사용하는 의존성
+	implementation 'org.apache.commons:commons-lang3:3.12.0'
+
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testCompileOnly 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+
+publishing {
+	publications {
+		mavenJava(MavenPublication) {
+			from components.java
+			versionMapping {
+				usage('java-api') {
+					fromResolutionOf('runtimeClasspath')
+				}
+				usage('java-runtime') {
+					fromResolutionResult()
+				}
+			}
+		}
+	}
+	// 원격 저장소(사내 Nexus, GitHub Packages 등)가 정해지면 repositories { maven { ... } } 추가
+	// 현재는 ./gradlew publishToMavenLocal 로 로컬 Maven 저장소(~/.m2)에 배포
 }

@@ -1,4 +1,4 @@
-package com.example.common.utils;
+package io.github.m9.common.utils;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 /**
  * 문자열 유틸리티
  */
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class StringUtil {
 	/**
 	 * 에러 메세지 형식에 맞게 변환
